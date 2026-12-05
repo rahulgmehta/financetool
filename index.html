@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1B2A4A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>India Loan & Tenure Command Center</title>
+  <link rel="manifest" href="manifest.json" />
+  <!-- Google Identity Services (Gmail / Google OAuth 2.0) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      /* 60% Linen, 30% Navy, 10% Amber */
+      --linen-bg: #FAF8F5;
+      --linen-card: #FFFFFF;
+      --linen-border: #E6E1D8;
+      --navy-primary: #1B2A4A;
+      --navy-secondary: #2B3F6B;
+      --navy-muted: #5A6A85;
+      --amber-accent: #D97706;
+      --amber-soft: #FEF3C7;
+      --amber-hover: #B45309;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --danger: #B91C1C;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--linen-bg); color: var(--navy-primary); line-height: 1.5; padding-bottom: 80px; }
+
+    /* Top Header (30% Navy) */
+    header {
+      background: var(--navy-primary);
+      color: #FFFFFF;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(27, 42, 74, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: #CBD5E1; }
+
+    .auth-controls { display: flex; align-items: center; gap: 10px; }
+    .user-badge {
+      font-size: 0.8rem;
+      background: var(--navy-secondary);
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .user-badge img { width: 22px; height: 22px; border-radius: 50%; }
+
+    /* Buttons (10% Amber Accent) */
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-amber { background: var(--amber-accent); color: #FFFFFF; }
+    .btn-amber:hover { background: var(--amber-hover); }
+    .btn-navy { background: var(--navy-primary); color: #FFFFFF; }
+    .btn-outline { background: transparent; border: 1px solid var(--linen-border); color: var(--navy-primary); }
+    .btn-outline-light { background: transparent; border: 1px solid rgba(255,255,255,0.3); color: #FFFFFF; }
+
+    /* Container & Navigation Tabs */
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--linen-border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--navy-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      color: var(--navy-primary);
+      border-bottom-color: var(--amber-accent);
+    }
+
+    /* Setup Banner */
+    .setup-card {
+      background: var(--linen-card);
+      border: 1px solid var(--linen-border);
+      border-left: 4px solid var(--amber-accent);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--linen-card);
+      border: 1px solid var(--linen-border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--navy-muted); font-weight: 600; }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--navy-primary); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.78rem; color: var(--navy-muted); margin-top: 4px; }
+    .kpi-highlight { border-top: 3px solid var(--amber-accent); }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--linen-card);
+      border: 1px solid var(--linen-border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--navy-primary); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #F3EFEA;
+      color: var(--navy-primary);
+      font-weight: 600;
+      border-bottom: 1px solid var(--linen-border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--linen-border);
+      font-variant-numeric: tabular-nums;
+    }
+    tr:hover td { background: #FCFBF9; }
+
+    /* Form Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--navy-primary); }
+    input, select {
+      padding: 9px 12px;
+      border: 1px solid var(--linen-border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #FFFFFF;
+      color: var(--navy-primary);
+    }
+    input:focus, select:focus { outline: 2px solid var(--amber-accent); border-color: transparent; }
+
+    /* Guidance Callouts */
+    .strategy-box {
+      background: var(--amber-soft);
+      border: 1px solid #FCD34D;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .strategy-box h4 { color: #92400E; font-size: 0.95rem; margin-bottom: 6px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .pill-green { background: var(--success-bg); color: var(--success); }
+    .pill-amber { background: var(--amber-soft); color: #92400E; }
+
+    .hidden { display: none !important; }
+    #statusToast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy-primary);
+      color: #FFF;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 999;
+      display: none;
+    }
+
+    /* Android Bottom Navigation Bar on Mobile */
+    @media (max-width: 640px) {
+      .tabs {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--navy-primary);
+        margin: 0;
+        border-bottom: none;
+        justify-content: space-around;
+        z-index: 100;
+        padding: 4px 0;
+      }
+      .tab-btn { color: #CBD5E1; font-size: 0.78rem; padding: 10px 8px; border-bottom: none; }
+      .tab-btn.active { color: #FBBF24; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>India Loan & Tenure Tracker</h1>
+    <p>Synced to Google Sheets • Gmail OAuth</p>
+  </div>
+  <div class="auth-controls">
+    <div id="userBadge" class="user-badge">
+      <img id="userAvatar" src="" alt="" />
+      <span id="userEmail">Signed in</span>
+    </div>
+    <button id="signInBtn" class="btn btn-amber" onclick="handleAuthClick()">Sign in with Gmail</button>
+    <button id="syncBtn" class="btn btn-outline-light hidden" onclick="syncAllFromSheet()">↻ Sync Sheet</button>
+    <button id="installBtn" class="btn btn-outline-light hidden" onclick="installPWA()">Install App</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Connection Configuration -->
+  <div class="setup-card" id="configPanel">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>Google Sheet & OAuth Connection Settings</strong>
+      <button class="btn btn-outline" style="padding:4px 10px; font-size:0.75rem;" onclick="toggleConfig()">Hide / Show</button>
+    </div>
+    <div class="setup-grid" id="configFields">
+      <div class="field">
+        <label>Google OAuth Client ID (Web)</label>
+        <input type="text" id="clientIdInput" placeholder="123456789-xxxx.apps.googleusercontent.com" />
+      </div>
+      <div class="field">
+        <label>Target Google Spreadsheet ID</label>
+        <input type="text" id="sheetIdInput" value="13D6Ye8A-6pjJSXNA0Xdm5L7v7cnAQ5AafglN29ZwYik" />
+      </div>
+      <div class="field" style="justify-content:flex-end;">
+        <button class="btn btn-navy" onclick="saveConfig()">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard', this)">1. Loan Master</button>
+    <button class="tab-btn" onclick="switchTab('logger', this)">2. Log Monthly Payment</button>
+    <button class="tab-btn" onclick="switchTab('guidance', this)">3. Monthly & Annual Plan</button>
+    <button class="tab-btn" onclick="switchTab('ledger', this)">4. Ledger History</button>
+  </div>
+
+  <!-- KPI Overview -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Outstanding Debt</div>
+      <div class="kpi-value" id="kpiTotalDebt">₹0</div>
+      <div class="kpi-sub" id="kpiActiveCount">0 active loans</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Monthly Base EMI</div>
+      <div class="kpi-value" id="kpiTotalEmi">₹0</div>
+      <div class="kpi-sub">Committed monthly outflow</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Weighted Avg ROI</div>
+      <div class="kpi-value" id="kpiWeightedRoi">0.00%</div>
+      <div class="kpi-sub">Across active balances</div>
+    </div>
+    <div class="kpi-card kpi-highlight">
+      <div class="kpi-label">Top Prepayment Target</div>
+      <div class="kpi-value" id="kpiTopTarget" style="font-size:1.15rem;">—</div>
+      <div class="kpi-sub" id="kpiTopTargetSub">Highest effective cost</div>
+    </div>
+  </div>
+
+  <!-- TAB 1: LOAN MASTER -->
+  <section id="tab-dashboard" class="tab-section">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Active Indian Loans (`Loan Master` Tab)</span>
+        <button class="btn btn-amber" onclick="document.getElementById('addLoanForm').classList.toggle('hidden')">+ Add New Loan</button>
+      </div>
+
+      <!-- Add New Loan Form -->
+      <form id="addLoanForm" class="hidden" style="background:#FAF8F5; padding:14px; border-radius:8px; margin-bottom:16px; border:1px solid var(--linen-border);" onsubmit="addNewLoan(event)">
+        <div class="form-grid">
+          <div class="field"><label>Loan ID</label><input type="text" id="newLoanId" placeholder="LN-004" required /></div>
+          <div class="field"><label>Loan Name</label><input type="text" id="newLoanName" placeholder="SBI Home Loan" required /></div>
+          <div class="field"><label>Lender</label><input type="text" id="newLender" placeholder="SBI" required /></div>
+          <div class="field">
+            <label>Loan Type</label>
+            <select id="newLoanType">
+              <option value="Home Floating">Home Floating (0% Penalty)</option>
+              <option value="Home Fixed">Home Fixed</option>
+              <option value="Auto">Auto / Car Loan</option>
+              <option value="Personal">Personal Loan</option>
+              <option value="Credit Card">Credit Card EMI</option>
+            </select>
+          </div>
+          <div class="field"><label>Sanctioned Principal (₹)</label><input type="number" id="newSanctioned" required /></div>
+          <div class="field"><label>Current Balance (₹)</label><input type="number" id="newBalance" required /></div>
+          <div class="field"><label>Interest Rate ROI (%)</label><input type="number" step="0.01" id="newRoi" required /></div>
+          <div class="field"><label>Base EMI (₹)</label><input type="number" id="newEmi" required /></div>
+          <div class="field"><label>Prepayment Penalty (%)</label><input type="number" step="0.1" id="newPenalty" value="0" /></div>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="submit" class="btn btn-navy">Save Loan to Google Sheet</button>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Loan & Lender</th>
+              <th>Type</th>
+              <th>Outstanding (₹)</th>
+              <th>ROI %</th>
+              <th>Base EMI (₹)</th>
+              <th>Penalty %</th>
+              <th>Est. Tenure</th>
+            </tr>
+          </thead>
+          <tbody id="loanMasterBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MONTHLY PAYMENT LOGGER -->
+  <section id="tab-logger" class="tab-section hidden">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Log Monthly Payment & Prepayment (`Monthly Ledger` Tab)</span>
+      </div>
+      <form id="monthlyLogForm" onsubmit="logMonthlyPayment(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label>Select Loan</label>
+            <select id="logLoanSelect" onchange="prefillLoanLog()" required></select>
+          </div>
+          <div class="field">
+            <label>Payment Date</label>
+            <input type="date" id="logDate" required />
+          </div>
+          <div class="field">
+            <label>Opening Balance (₹)</label>
+            <input type="number" id="logOpening" required />
+          </div>
+          <div class="field">
+            <label>Current ROI (%) — update if repo reset</label>
+            <input type="number" step="0.01" id="logRoi" required />
+          </div>
+          <div class="field">
+            <label>Regular EMI Paid (₹)</label>
+            <input type="number" id="logRegularEmi" required />
+          </div>
+          <div class="field">
+            <label>Extra Prepayment Toward Principal (₹)</label>
+            <input type="number" id="logExtraPaid" value="0" required />
+          </div>
+          <div class="field">
+            <label>Notes (Bonus, Repo Reset, Step-Up)</label>
+            <input type="text" id="logNotes" placeholder="e.g., Monthly surplus prepayment" />
+          </div>
+        </div>
+
+        <div id="liveBreakdownPreview" style="margin-top:14px; padding:12px; background:#FAF8F5; border-radius:8px; font-size:0.88rem;">
+          Select a loan to preview this month's Interest vs. Principal split.
+        </div>
+
+        <div style="margin-top:16px;">
+          <button type="submit" class="btn btn-amber">Append Entry to Google Sheet</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- TAB 3: MONTHLY & ANNUAL GUIDANCE -->
+  <section id="tab-guidance" class="tab-section hidden">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Monthly & Annual Prepayment Strategy Engine</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Extra Monthly Surplus Available (₹)</label>
+          <input type="number" id="guideMonthlySurplus" value="15000" oninput="runGuidanceEngine()" />
+        </div>
+        <div class="field">
+          <label>Annual Lump-Sum Bonus Prepayment (₹)</label>
+          <input type="number" id="guideAnnualBonus" value="100000" oninput="runGuidanceEngine()" />
+        </div>
+        <div class="field">
+          <label>Income Tax Slab (for Sec 24b Home Loan Shield)</label>
+          <select id="guideTaxSlab" onchange="runGuidanceEngine()">
+            <option value="0.30">30% Slab (Old Regime)</option>
+            <option value="0.20">20% Slab (Old Regime)</option>
+            <option value="0">New Tax Regime (No Sec 24b/80C)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="guidanceOutput"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: LEDGER HISTORY -->
+  <section id="tab-ledger" class="tab-section hidden">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Recent Entries (`Monthly Ledger` Tab)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Loan</th>
+              <th>Opening (₹)</th>
+              <th>EMI + Extra (₹)</th>
+              <th>Interest (₹)</th>
+              <th>Principal (₹)</th>
+              <th>Closing (₹)</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="statusToast"></div>
+
+<script>
+  // =========================================================
+  // 1. STATE & INDIAN CURRENCY FORMATTING
+  // =========================================================
+  const SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
+  let tokenClient;
+  let accessToken = null;
+  let deferredPrompt = null;
+
+  // Fallback sample data matching your Google Sheet until signed in
+  let loans = [
+    { id: 'LN-001', name: 'HDFC Home Loan', lender: 'HDFC Bank', type: 'Home Floating', sanctioned: 6500000, balance: 5840000, roi: 8.75, emi: 57441, penalty: 0, status: 'Active' },
+    { id: 'LN-002', name: 'ICICI Car Loan', lender: 'ICICI Bank', type: 'Auto', sanctioned: 1200000, balance: 780000, roi: 9.25, emi: 25056, penalty: 2.0, status: 'Active' },
+    { id: 'LN-003', name: 'Axis Personal Loan', lender: 'Axis Bank', type: 'Personal', sanctioned: 500000, balance: 310000, roi: 11.50, emi: 16488, penalty: 3.0, status: 'Active' }
+  ];
+  let ledgerEntries = [];
+
+  function formatINR(num) {
+    if (isNaN(num)) return '₹0';
+    return '₹' + Math.round(num).toLocaleString('en-IN');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('statusToast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 3500);
+  }
+
+  // =========================================================
+  // 2. CONFIGURATION & GMAIL OAUTH 2.0 SIGN-IN
+  // =========================================================
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedClientId = localStorage.getItem('rgm_loan_client_id') || '';
+    const savedSheetId = localStorage.getItem('rgm_loan_sheet_id') || '13D6Ye8A-6pjJSXNA0Xdm5L7v7cnAQ5AafglN29ZwYik';
+    document.getElementById('clientIdInput').value = savedClientId;
+    document.getElementById('sheetIdInput').value = savedSheetId;
+    document.getElementById('logDate').valueAsDate = new Date();
+
+    renderAll();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  });
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBtn').classList.remove('hidden');
+  });
+
+  async function installPWA() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBtn').classList.add('hidden');
+  }
+
+  function toggleConfig() {
+    document.getElementById('configFields').classList.toggle('hidden');
+  }
+
+  function saveConfig() {
+    const clientId = document.getElementById('clientIdInput').value.trim();
+    const sheetId = document.getElementById('sheetIdInput').value.trim();
+    localStorage.setItem('rgm_loan_client_id', clientId);
+    localStorage.setItem('rgm_loan_sheet_id', sheetId);
+    showToast('Configuration saved. Click "Sign in with Gmail" to sync.');
+  }
+
+  function handleAuthClick() {
+    const clientId = document.getElementById('clientIdInput').value.trim();
+    if (!clientId) {
+      alert('Please enter your Google OAuth Web Client ID in the Connection Settings box first.');
+      return;
+    }
+
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: SCOPES,
+      callback: async (tokenResponse) => {
+        if (tokenResponse && tokenResponse.access_token) {
+          accessToken = tokenResponse.access_token;
+          await fetchUserProfile();
+          document.getElementById('signInBtn').textContent = 'Connected';
+          document.getElementById('syncBtn').classList.remove('hidden');
+          await syncAllFromSheet();
+        }
+      },
+    });
+    tokenClient.requestAccessToken({ prompt: 'consent' });
+  }
+
+  async function fetchUserProfile() {
+    try {
+      const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      const profile = await res.json();
+      if (profile.email) {
+        document.getElementById('userEmail').textContent = profile.email;
+        if (profile.picture) document.getElementById('userAvatar').src = profile.picture;
+        document.getElementById('userBadge').style.display = 'flex';
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  // =========================================================
+  // 3. GOOGLE SHEETS API v4 READ & WRITE
+  // =========================================================
+  async function syncAllFromSheet() {
+    if (!accessToken) {
+      showToast('Sign in with Gmail first to sync live Google Sheet data.');
+      return;
+    }
+    const sheetId = document.getElementById('sheetIdInput').value.trim();
+    showToast('Syncing with India Loan & Tenure Tracker...');
+
+    try {
+      // Read Loan Master rows (rows 7 to 30 where table data lives)
+      const masterUrl = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/'Loan Master'!A6:M30`;
+      const masterRes = await fetch(masterUrl, { headers: { Authorization: `Bearer ${accessToken}` } });
+      const masterData = await masterRes.json();
+
+      if (masterData.values && masterData.values.length > 1) {
+        const parsedLoans = [];
+        for (let i = 1; i < masterData.values.length; i++) {
+          const r = masterData.values[i];
+          if (!r[0] || !r[1] || r[0].startsWith('Total')) continue;
+          const cleanNum = (val) => parseFloat(String(val || '0').replace(/[₹,% ,]/g, '')) || 0;
+          parsedLoans.push({
+            id: r[0],
+            name: r[1],
+            lender: r[2] || '',
+            type: r[3] || 'Personal',
+            sanctioned: cleanNum(r[4]),
+            balance: cleanNum(r[5]),
+            roi: cleanNum(r[6]),
+            emi: cleanNum(r[7]),
+            penalty: cleanNum(r[9]),
+            status: r[12] || 'Active'
+          });
+        }
+        if (parsedLoans.length > 0) loans = parsedLoans;
+      }
+
+      // Read Monthly Ledger rows
+      const ledgerUrl = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/'Monthly Ledger'!A5:M100`;
+      const ledgerRes = await fetch(ledgerUrl, { headers: { Authorization: `Bearer ${accessToken}` } });
+      const ledgerData = await ledgerRes.json();
+
+      if (ledgerData.values && ledgerData.values.length > 1) {
+        const cleanNum = (val) => parseFloat(String(val || '0').replace(/[₹,% ,]/g, '')) || 0;
+        ledgerEntries = ledgerData.values.slice(1).filter(r => r[0] && r[3]).map(r => ({
+          entryId: r[0],
+          date: r[1],
+          monthYear: r[2],
+          loanId: r[3],
+          loanName: r[4],
+          opening: cleanNum(r[5]),
+          roi: cleanNum(r[6]),
+          regularEmi: cleanNum(r[7]),
+          extraPaid: cleanNum(r[8]),
+          interest: cleanNum(r[9]),
+          principal: cleanNum(r[10]),
+          closing: cleanNum(r[11]),
+          notes: r[12] || ''
+        }));
+      }
+
+      renderAll();
+      showToast('Synced successfully with Google Sheets!');
+    } catch (err) {
+      console.error(err);
+      showToast('Sync error: Verify Sheet ID and Google Sheets API permissions.');
+    }
+  }
+
+  async function appendRowToSheet(tabName, rowValues) {
+    if (!accessToken) {
+      showToast('Saved locally (Sign in with Gmail to push directly to Google Sheet).');
+      return;
+    }
+    const sheetId = document.getElementById('sheetIdInput').value.trim();
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/'${encodeURIComponent(tabName)}'!A:M:append?valueInputOption=USER_ENTERED`;
+    await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ values: [rowValues] })
+    });
+  }
+
+  // =========================================================
+  // 4. FINANCIAL MATH & OPTIMIZATION ENGINE
+  // =========================================================
+  function calcRemainingMonths(balance, annualRoi, emi) {
+    if (balance <= 0) return 0;
+    const r = (annualRoi / 100) / 12;
+    if (r === 0) return Math.ceil(balance / emi);
+    if (emi <= balance * r) return 999; // EMI does not cover interest
+    return Math.ceil(-Math.log(1 - (r * balance) / emi) / Math.log(1 + r));
+  }
+
+  function simulatePayoff(balance, annualRoi, emi, extraMonthly, annualLumpSum) {
+    let bal = balance;
+    let months = 0;
+    let totalInterest = 0;
+    const r = (annualRoi / 100) / 12;
+
+    while (bal > 1 && months < 600) {
+      months++;
+      const interest = bal * r;
+      totalInterest += interest;
+      let totalPayment = emi + extraMonthly;
+      if (months % 12 === 0) totalPayment += annualLumpSum;
+      const principalPaid = totalPayment - interest;
+      if (principalPaid <= 0) return { months: 600, totalInterest: Infinity };
+      bal = Math.max(0, bal - principalPaid);
+    }
+    return { months, totalInterest };
+  }
+
+  function runGuidanceEngine() {
+    const monthlySurplus = parseFloat(document.getElementById('guideMonthlySurplus').value) || 0;
+    const annualBonus = parseFloat(document.getElementById('guideAnnualBonus').value) || 0;
+    const taxSlab = parseFloat(document.getElementById('guideTaxSlab').value) || 0;
+
+    const activeLoans = loans.filter(l => l.balance > 0);
+    if (activeLoans.length === 0) return;
+
+    // Evaluate Effective Post-Tax & Post-Penalty Cost for Indian Loans
+    const evaluated = activeLoans.map(l => {
+      const isHome = l.type.toLowerCase().includes('home');
+      // Section 24(b) reduces effective interest rate on home loans in Old Regime
+      const postTaxRoi = isHome ? l.roi * (1 - taxSlab) : l.roi;
+      // Net benefit score subtracts prepayment penalty friction
+      const netYieldScore = postTaxRoi - (l.penalty * 0.5);
+
+      const baseSim = simulatePayoff(l.balance, l.roi, l.emi, 0, 0);
+      const accelSim = simulatePayoff(l.balance, l.roi, l.emi, monthlySurplus, annualBonus);
+
+      return {
+        ...l,
+        postTaxRoi,
+        netYieldScore,
+        monthsSaved: Math.max(0, baseSim.months - accelSim.months),
+        interestSaved: Math.max(0, baseSim.totalInterest - accelSim.totalInterest)
+      };
+    });
+
+    // Sort by Tax-Shielded Avalanche (highest net cost first)
+    const avalancheSorted = [...evaluated].sort((a, b) => b.netYieldScore - a.netYieldScore);
+    const snowballSorted = [...evaluated].sort((a, b) => a.balance - b.balance);
+
+    const bestTarget = avalancheSorted[0];
+    const quickWinTarget = snowballSorted[0];
+
+    // Update top KPI card
+    document.getElementById('kpiTopTarget').textContent = bestTarget.name;
+    document.getElementById('kpiTopTargetSub').textContent = `Effective cost ${bestTarget.postTaxRoi.toFixed(2)}% • Saves ${bestTarget.monthsSaved} mos`;
+
+    const html = `
+      <div class="strategy-box">
+        <h4>Recommended Plan for This Month & Year: Target "${bestTarget.name}"</h4>
+        <p style="font-size:0.88rem; color:#78350F;">
+          Direct your <strong>${formatINR(monthlySurplus)}/month</strong> surplus and <strong>${formatINR(annualBonus)}/year</strong> lump-sum toward <strong>${bestTarget.name}</strong> (${bestTarget.roi}% ROI, ${bestTarget.penalty}% penalty).
+          This cuts its tenure by <strong>${bestTarget.monthsSaved} months (${(bestTarget.monthsSaved/12).toFixed(1)} yrs)</strong> and saves <strong>${formatINR(bestTarget.interestSaved)}</strong> in total interest.
+        </p>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:14px; margin-top:16px;">
+        <div class="card" style="margin:0; border-left:4px solid var(--navy-primary);">
+          <span class="pill pill-green">Math & Tax Optimal (Avalanche)</span>
+          <h4 style="margin:8px 0 4px;">1st Priority: ${bestTarget.name}</h4>
+          <p style="font-size:0.84rem; color:var(--navy-muted);">
+            Nominal ROI: <strong>${bestTarget.roi}%</strong> | Effective Post-Tax ROI: <strong>${bestTarget.postTaxRoi.toFixed(2)}%</strong><br/>
+            Always instruct your bank to <strong>reduce tenure</strong> (keep EMI unchanged) when prepaying.
+          </p>
+        </div>
+
+        <div class="card" style="margin:0; border-left:4px solid var(--amber-accent);">
+          <span class="pill pill-amber">Cash-Flow Momentum (Snowball)</span>
+          <h4 style="margin:8px 0 4px;">Smallest Balance: ${quickWinTarget.name}</h4>
+          <p style="font-size:0.84rem; color:var(--navy-muted);">
+            Current Balance: <strong>${formatINR(quickWinTarget.balance)}</strong><br/>
+            Eliminating this first frees up <strong>${formatINR(quickWinTarget.emi)}/month</strong> in base EMI cash flow to roll into your next loan.
+          </p>
+        </div>
+      </div>
+    `;
+    document.getElementById('guidanceOutput').innerHTML = html;
+  }
+
+  // =========================================================
+  // 5. UI RENDERING & ACTIONS
+  // =========================================================
+  function renderAll() {
+    let totalDebt = 0;
+    let totalEmi = 0;
+    let weightedSum = 0;
+
+    const tbody = document.getElementById('loanMasterBody');
+    const select = document.getElementById('logLoanSelect');
+    tbody.innerHTML = '';
+    select.innerHTML = '';
+
+    loans.forEach(l => {
+      totalDebt += l.balance;
+      totalEmi += l.emi;
+      weightedSum += l.balance * l.roi;
+      const remMonths = calcRemainingMonths(l.balance, l.roi, l.emi);
+
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${l.id}</strong></td>
+          <td><strong>${l.name}</strong><br><span style="font-size:0.76rem; color:var(--navy-muted);">${l.lender}</span></td>
+          <td><span class="pill pill-amber">${l.type}</span></td>
+          <td><strong>${formatINR(l.balance)}</strong></td>
+          <td>${l.roi.toFixed(2)}%</td>
+          <td>${formatINR(l.emi)}</td>
+          <td>${l.penalty}%</td>
+          <td>${remMonths} mos (${(remMonths/12).toFixed(1)}y)</td>
+        </tr>
+      `;
+
+      const opt = document.createElement('option');
+      opt.value = l.id;
+      opt.textContent = `${l.id} — ${l.name} (${formatINR(l.balance)})`;
+      select.appendChild(opt);
+    });
+
+    document.getElementById('kpiTotalDebt').textContent = formatINR(totalDebt);
+    document.getElementById('kpiActiveCount').textContent = `${loans.length} active loans`;
+    document.getElementById('kpiTotalEmi').textContent = formatINR(totalEmi);
+    document.getElementById('kpiWeightedRoi').textContent = totalDebt > 0 ? (weightedSum / totalDebt).toFixed(2) + '%' : '0.00%';
+
+    // Render Ledger History
+    const ledgerBody = document.getElementById('ledgerHistoryBody');
+    ledgerBody.innerHTML = ledgerEntries.slice().reverse().map(e => `
+      <tr>
+        <td>${e.date}</td>
+        <td><strong>${e.loanName}</strong></td>
+        <td>${formatINR(e.opening)}</td>
+        <td>${formatINR(e.regularEmi + e.extraPaid)}</td>
+        <td style="color:var(--danger);">${formatINR(e.interest)}</td>
+        <td style="color:var(--success);">${formatINR(e.principal)}</td>
+        <td><strong>${formatINR(e.closing)}</strong></td>
+        <td>${e.notes}</td>
+      </tr>
+    `).join('');
+
+    prefillLoanLog();
+    runGuidanceEngine();
+  }
+
+  function prefillLoanLog() {
+    const id = document.getElementById('logLoanSelect').value;
+    const loan = loans.find(l => l.id === id);
+    if (!loan) return;
+    document.getElementById('logOpening').value = loan.balance;
+    document.getElementById('logRoi').value = loan.roi;
+    document.getElementById('logRegularEmi').value = loan.emi;
+    updateBreakdownPreview();
+  }
+
+  function updateBreakdownPreview() {
+    const opening = parseFloat(document.getElementById('logOpening').value) || 0;
+    const roi = parseFloat(document.getElementById('logRoi').value) || 0;
+    const emi = parseFloat(document.getElementById('logRegularEmi').value) || 0;
+    const extra = parseFloat(document.getElementById('logExtraPaid').value) || 0;
+
+    const interest = opening * ((roi / 100) / 12);
+    const principal = Math.max(0, (emi + extra) - interest);
+    const closing = Math.max(0, opening - principal);
+
+    document.getElementById('liveBreakdownPreview').innerHTML = `
+      <strong>This Month's Split:</strong>
+      Interest Component: <span style="color:var(--danger); font-weight:700;">${formatINR(interest)}</span> |
+      Principal Reduced: <span style="color:var(--success); font-weight:700;">${formatINR(principal)}</span> |
+      New Closing Balance: <strong>${formatINR(closing)}</strong>
+    `;
+  }
+
+  ['logOpening', 'logRoi', 'logRegularEmi', 'logExtraPaid'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateBreakdownPreview);
+  });
+
+  async function logMonthlyPayment(e) {
+    e.preventDefault();
+    const loanId = document.getElementById('logLoanSelect').value;
+    const loan = loans.find(l => l.id === loanId);
+    const date = document.getElementById('logDate').value;
+    const opening = parseFloat(document.getElementById('logOpening').value);
+    const roi = parseFloat(document.getElementById('logRoi').value);
+    const regularEmi = parseFloat(document.getElementById('logRegularEmi').value);
+    const extraPaid = parseFloat(document.getElementById('logExtraPaid').value);
+    const notes = document.getElementById('logNotes').value;
+
+    const interest = Math.round(opening * ((roi / 100) / 12));
+    const principal = Math.round((regularEmi + extraPaid) - interest);
+    const closing = Math.max(0, Math.round(opening - principal));
+    const entryId = 'LOG-' + String(ledgerEntries.length + 1).padStart(3, '0');
+    const monthYear = date.slice(0, 7);
+
+    // Update local state
+    loan.balance = closing;
+    loan.roi = roi;
+    ledgerEntries.push({
+      entryId, date, monthYear, loanId, loanName: loan.name,
+      opening, roi, regularEmi, extraPaid, interest, principal, closing, notes
+    });
+
+    // Push to Google Sheet 'Monthly Ledger' tab
+    await appendRowToSheet('Monthly Ledger', [
+      entryId, date, monthYear, loanId, loan.name, opening, roi + '%',
+      regularEmi, extraPaid, interest, principal, closing, notes
+    ]);
+
+    renderAll();
+    showToast(`Logged ${formatINR(regularEmi + extraPaid)} for ${loan.name}!`);
+  }
+
+  async function addNewLoan(e) {
+    e.preventDefault();
+    const newLoan = {
+      id: document.getElementById('newLoanId').value.trim(),
+      name: document.getElementById('newLoanName').value.trim(),
+      lender: document.getElementById('newLender').value.trim(),
+      type: document.getElementById('newLoanType').value,
+      sanctioned: parseFloat(document.getElementById('newSanctioned').value),
+      balance: parseFloat(document.getElementById('newBalance').value),
+      roi: parseFloat(document.getElementById('newRoi').value),
+      emi: parseFloat(document.getElementById('newEmi').value),
+      penalty: parseFloat(document.getElementById('newPenalty').value) || 0,
+      status: 'Active'
+    };
+
+    loans.push(newLoan);
+    await appendRowToSheet('Loan Master', [
+      newLoan.id, newLoan.name, newLoan.lender, newLoan.type,
+      newLoan.sanctioned, newLoan.balance, newLoan.roi + '%',
+      newLoan.emi, 5, newLoan.penalty + '%', '', '', 'Active'
+    ]);
+
+    document.getElementById('addLoanForm').reset();
+    document.getElementById('addLoanForm').classList.add('hidden');
+    renderAll();
+    showToast(`Added ${newLoan.name} to Google Sheet!`);
+  }
+
+  function switchTab(tabName, btn) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.remove('hidden');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
